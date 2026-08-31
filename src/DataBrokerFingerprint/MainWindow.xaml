@@ -1,0 +1,127 @@
+<Window x:Class="DataBrokerFingerprint.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Data Broker Fingerprint"
+        Width="1180" Height="760"
+        MinWidth="960" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackgroundBrush}"
+        FontFamily="{StaticResource AppFont}"
+        Foreground="{StaticResource InkBrush}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Closing="Window_Closing">
+
+    <Window.InputBindings>
+        <KeyBinding Key="Enter" Modifiers="Control" Command="{Binding StartScanCommand}"/>
+        <KeyBinding Key="F5" Command="{Binding StartScanCommand}"/>
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding ExportReportCommand}"/>
+        <KeyBinding Key="W" Modifiers="Control" Command="{Binding WipeSessionCommand}"/>
+        <KeyBinding Key="Escape" Command="{Binding CancelCommand}"/>
+    </Window.InputBindings>
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_Start scan" InputGestureText="Ctrl+Enter" Command="{Binding StartScanCommand}"/>
+                <MenuItem Header="_Export report…" InputGestureText="Ctrl+S" Command="{Binding ExportReportCommand}"/>
+                <MenuItem Header="_Wipe session" InputGestureText="Ctrl+W" Command="{Binding WipeSessionCommand}"/>
+                <Separator/>
+                <MenuItem Header="E_xit" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="_View">
+                <MenuItem Header="_Welcome" Command="{Binding NavigateCommand}" CommandParameter="Welcome"/>
+                <MenuItem Header="_Your details" Command="{Binding NavigateCommand}" CommandParameter="Subject"/>
+                <MenuItem Header="_Scan" Command="{Binding NavigateCommand}" CommandParameter="Scan"/>
+                <MenuItem Header="_Fingerprint" Command="{Binding NavigateCommand}" CommandParameter="Fingerprint"/>
+                <MenuItem Header="F_indings" Command="{Binding NavigateCommand}" CommandParameter="Findings"/>
+                <MenuItem Header="_Removal" Command="{Binding NavigateCommand}" CommandParameter="Removal"/>
+                <MenuItem Header="_Wipe" Command="{Binding NavigateCommand}" CommandParameter="Wipe"/>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_How this protects you" Click="HowThisProtectsYou_Click"/>
+                <MenuItem Header="_About Data Broker Fingerprint" Click="About_Click"/>
+            </MenuItem>
+        </Menu>
+
+        <Border DockPanel.Dock="Top"
+                Background="{StaticResource ToolbarBackgroundBrush}"
+                BorderBrush="{StaticResource BorderBrushSubtle}"
+                BorderThickness="0,0,0,1"
+                Padding="8,6">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Start fingerprint" Style="{StaticResource PrimaryButtonStyle}"
+                        Command="{Binding StartScanCommand}"/>
+                <Button Content="Cancel" Style="{StaticResource ToolbarButtonStyle}"
+                        Command="{Binding CancelCommand}"/>
+                <Button Content="Export" Style="{StaticResource ToolbarButtonStyle}"
+                        Command="{Binding ExportReportCommand}"/>
+                <Button Content="Wipe session" Style="{StaticResource ToolbarButtonStyle}"
+                        Command="{Binding WipeSessionCommand}"/>
+                <Rectangle Width="1" Fill="{StaticResource BorderBrushSubtle}" Margin="6,4"/>
+                <Button Content="Open listing" Style="{StaticResource ToolbarButtonStyle}"
+                        Command="{Binding OpenListingCommand}"/>
+                <Button Content="Copy opt-out template" Style="{StaticResource ToolbarButtonStyle}"
+                        Command="{Binding CopyOptOutTemplateCommand}"/>
+            </StackPanel>
+        </Border>
+
+        <StatusBar DockPanel.Dock="Bottom">
+            <StatusBarItem>
+                <TextBlock Text="{Binding StatusText}" MinWidth="280"/>
+            </StatusBarItem>
+            <Separator/>
+            <StatusBarItem>
+                <TextBlock Text="{Binding SummaryText}" Style="{StaticResource MutedTextStyle}"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <ProgressBar Width="160" Height="14"
+                             Minimum="0" Maximum="100"
+                             Value="{Binding ProgressValue}"
+                             IsIndeterminate="{Binding IsProgressIndeterminate}"/>
+            </StatusBarItem>
+            <StatusBarItem HorizontalAlignment="Right">
+                <Button Content="Cancel" Padding="8,1" Margin="6,0,0,0"
+                        Command="{Binding CancelCommand}"
+                        Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <Grid Margin="10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="200"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Margin="0,0,10,0"
+                    Background="{StaticResource PanelBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="3">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Steps" FontWeight="SemiBold"
+                               Margin="12,10,12,6" Style="{StaticResource MutedTextStyle}"/>
+                    <ListBox ItemsSource="{Binding NavItems}"
+                             SelectedItem="{Binding SelectedNav}"
+                             BorderThickness="0"
+                             Background="Transparent"
+                             ItemContainerStyle="{StaticResource NavButtonStyle}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding Glyph}" Width="22"
+                                               Foreground="{StaticResource AccentBrush}"/>
+                                    <TextBlock Text="{Binding Title}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1"
+                    Background="{StaticResource PanelBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="3"
+                    Padding="14">
+                <ContentControl Content="{Binding CurrentModule}"/>
+            </Border>
+        </Grid>
+    </DockPanel>
+</Window>

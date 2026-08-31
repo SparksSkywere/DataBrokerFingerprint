@@ -1,0 +1,43 @@
+<Application x:Class="DataBrokerFingerprint.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:DataBrokerFingerprint.ViewModels"
+             xmlns:views="clr-namespace:DataBrokerFingerprint.Views"
+             xmlns:conv="clr-namespace:DataBrokerFingerprint.Converters"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/AppTheme.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <conv:BoolToVisibilityConverter x:Key="BoolToVisibility"/>
+            <conv:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility"/>
+            <conv:BoolToVisibilityConverter x:Key="Inverse" Invert="True"/>
+            <conv:ConfidenceBrushConverter x:Key="ConfidenceBrush"/>
+            <conv:NullToVisibilityConverter x:Key="NullToVisibility"/>
+
+            <DataTemplate DataType="{x:Type vm:WelcomeViewModel}">
+                <views:WelcomeView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:SubjectViewModel}">
+                <views:SubjectView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:ScanViewModel}">
+                <views:ScanView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FingerprintViewModel}">
+                <views:FingerprintView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:FindingsViewModel}">
+                <views:FindingsView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:RemovalViewModel}">
+                <views:RemovalView/>
+            </DataTemplate>
+            <DataTemplate DataType="{x:Type vm:WipeViewModel}">
+                <views:WipeView/>
+            </DataTemplate>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

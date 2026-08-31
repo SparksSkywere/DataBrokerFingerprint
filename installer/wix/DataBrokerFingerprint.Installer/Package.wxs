@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Windows Installer package (MSI) for Data Broker Fingerprint.
+  Feature tree UI: browse install folder + Start Menu and Desktop shortcuts (on by default).
+
+  Upgrade / uninstall:
+  - Stable UpgradeCode + MajorUpgrade removes previous installs (including same version rebuilds).
+  - CloseApplication stops a running instance so files are not locked.
+  - Install folder path is written to the registry; RemoveFolderEx cleans orphans on uninstall/upgrade.
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+
+  <Package Name="Data Broker Fingerprint"
+           Language="1033"
+           Version="1.0.0"
+           Manufacturer="Skywere Industries"
+           UpgradeCode="3E51F418-6D15-462B-9ADB-3ACE7E4E51E8"
+           Scope="perMachine"
+           InstallerVersion="500">
+
+    <SummaryInformation Description="Local, session-only scan of where your personal data is published so you can request removal. Nothing about you is stored."
+                        Manufacturer="Skywere Industries" />
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed. Uninstall it first if you need to roll back."
+                  AllowSameVersionUpgrades="yes"
+                  Schedule="afterInstallInitialize" />
+
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="AppIcon" SourceFile="..\..\..\assets\installer.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+
+    <Property Id="DBF_INSTALL_DIR">
+      <RegistrySearch Id="FindDbfInstallDir"
+                      Root="HKLM"
+                      Key="Software\Skywere Industries\DataBrokerFingerprint"
+                      Name="InstallDir"
+                      Type="raw" />
+    </Property>
+
+    <util:CloseApplication Id="CloseDataBrokerFingerprint"
+                           Target="DataBrokerFingerprint.exe"
+                           CloseMessage="yes"
+                           ElevatedCloseMessage="yes"
+                           RebootPrompt="no"
+                           TerminateProcess="2000"
+                           PromptToContinue="no" />
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <WixVariable Id="WixUILicenseRtf" Value="License.rtf" />
+
+    <Feature Id="ProductFeature"
+             Title="Data Broker Fingerprint"
+             Description="Program files"
+             Level="1"
+             ConfigurableDirectory="INSTALLFOLDER"
+             AllowAbsent="no"
+             Display="expand">
+      <ComponentGroupRef Id="ProductComponents" />
+      <ComponentRef Id="AppRegistration" />
+
+      <Feature Id="StartMenuShortcutFeature"
+               Title="Start Menu shortcuts"
+               Description="Create shortcuts under Start Menu\Skywere Industries"
+               Level="1"
+               AllowAbsent="yes">
+        <ComponentRef Id="AppShortcuts" />
+      </Feature>
+
+      <Feature Id="DesktopShortcutFeature"
+               Title="Desktop shortcut"
+               Description="Create a Data Broker Fingerprint shortcut on the Desktop"
+               Level="1"
+               AllowAbsent="yes">
+        <ComponentRef Id="DesktopShortcutComponent" />
+      </Feature>
+    </Feature>
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="DataBrokerFingerprint" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramMenuFolder" Name="Skywere Industries" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents" Directory="INSTALLFOLDER">
+      <Files Include="!(bindpath.Payload)\**">
+        <Exclude Files="!(bindpath.Payload)\**\*.pdb" />
+      </Files>
+    </ComponentGroup>
+
+    <Component Id="AppRegistration"
+               Directory="INSTALLFOLDER"
+               Guid="D7274ABA-C727-45F8-AEC5-76194A209AEC"
+               Bitness="always64">
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\DataBrokerFingerprint"
+                     Name="InstallDir"
+                     Type="string"
+                     Value="[INSTALLFOLDER]"
+                     KeyPath="yes" />
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\DataBrokerFingerprint"
+                     Name="Installed"
+                     Type="integer"
+                     Value="1" />
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\DataBrokerFingerprint"
+                     Name="Version"
+                     Type="string"
+                     Value="[ProductVersion]" />
+      <util:RemoveFolderEx Id="RemoveInstallFolderEx"
+                           Property="DBF_INSTALL_DIR"
+                           On="uninstall" />
+      <RemoveFolder Id="RemoveInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+    </Component>
+
+    <Component Id="AppShortcuts"
+               Directory="INSTALLFOLDER"
+               Guid="81C95DA0-1E35-450D-8331-2E7597E7E699"
+               Bitness="always64">
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\DataBrokerFingerprint"
+                     Name="Shortcuts"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <Shortcut Id="StartMenuAppShortcut"
+                Directory="AppProgramMenuFolder"
+                Name="Data Broker Fingerprint"
+                Description="Map where your personal information is published"
+                Target="[INSTALLFOLDER]DataBrokerFingerprint.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon"
+                IconIndex="0" />
+      <Shortcut Id="StartMenuUninstallShortcut"
+                Directory="AppProgramMenuFolder"
+                Name="Uninstall Data Broker Fingerprint"
+                Description="Uninstall Data Broker Fingerprint"
+                Target="[System64Folder]msiexec.exe"
+                Arguments="/x [ProductCode]"
+                Icon="AppIcon"
+                IconIndex="0" />
+      <RemoveFolder Id="RemoveAppProgramMenuFolder" Directory="AppProgramMenuFolder" On="uninstall" />
+    </Component>
+
+    <Component Id="DesktopShortcutComponent"
+               Directory="INSTALLFOLDER"
+               Guid="C5420485-7C3A-4CB4-975D-CF9F8DDBB625"
+               Bitness="always64">
+      <RegistryValue Root="HKLM"
+                     Key="Software\Skywere Industries\DataBrokerFingerprint"
+                     Name="DesktopShortcut"
+                     Type="integer"
+                     Value="1"
+                     KeyPath="yes" />
+      <Shortcut Id="DesktopAppShortcut"
+                Directory="DesktopFolder"
+                Name="Data Broker Fingerprint"
+                Description="Map where your personal information is published"
+                Target="[INSTALLFOLDER]DataBrokerFingerprint.exe"
+                WorkingDirectory="INSTALLFOLDER"
+                Icon="AppIcon"
+                IconIndex="0" />
+    </Component>
+
+  </Package>
+</Wix>

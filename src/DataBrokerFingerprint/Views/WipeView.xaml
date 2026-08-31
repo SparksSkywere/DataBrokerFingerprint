@@ -1,0 +1,26 @@
+<UserControl x:Class="DataBrokerFingerprint.Views.WipeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel MaxWidth="680" HorizontalAlignment="Left">
+            <TextBlock Text="Wipe this session" Style="{StaticResource SectionHeaderStyle}"/>
+            <TextBlock Text="Nothing about you was written to disk by this app. Wipe drops identifiers, findings, and the removal checklist from RAM and returns you to Welcome."
+                       TextWrapping="Wrap" Margin="0,0,0,14" Style="{StaticResource MutedTextStyle}"/>
+
+            <Border Style="{StaticResource BannerStyle}">
+                <StackPanel>
+                    <TextBlock Text="Honest limitation" Style="{StaticResource SectionLabelStyle}"
+                               Foreground="{StaticResource AmberBrush}"/>
+                    <TextBlock Text="{Binding HonestLimitations}" TextWrapping="Wrap" LineHeight="20"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,4,0,18"
+                       Text="After a wipe you will need to enter details and consent again before another scan. If you already exported a report, that file is yours to delete."/>
+
+            <Button Content="Wipe session now" Style="{StaticResource DangerButtonStyle}"
+                    HorizontalAlignment="Left" MinWidth="160" Padding="16,8"
+                    Command="{Binding WipeNowCommand}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

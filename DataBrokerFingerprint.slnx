@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DataBrokerFingerprint.Core/DataBrokerFingerprint.Core.csproj" />
+    <Project Path="src/DataBrokerFingerprint.Engine/DataBrokerFingerprint.Engine.csproj" />
+    <Project Path="src/DataBrokerFingerprint/DataBrokerFingerprint.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DataBrokerFingerprint.Tests/DataBrokerFingerprint.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>DataBrokerFingerprint.Engine</RootNamespace>
+    <AssemblyName>DataBrokerFingerprint.Engine</AssemblyName>
+    <Company>Skywere Industries</Company>
+    <Authors>Skywere Industries</Authors>
+    <Copyright>© Skywere Industries</Copyright>
+    <Product>Data Broker Fingerprint</Product>
+    <Description>Polite, in-memory OSINT scan engine. No disk logs, no subject persistence.</Description>
+    <Version>1.0.0</Version>
+    <NeutralLanguage>en-US</NeutralLanguage>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DataBrokerFingerprint.Core\DataBrokerFingerprint.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="AngleSharp" Version="1.5.0" />
+  </ItemGroup>
+
+</Project>

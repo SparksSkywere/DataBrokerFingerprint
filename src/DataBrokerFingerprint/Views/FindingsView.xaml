@@ -1,0 +1,93 @@
+<UserControl x:Class="DataBrokerFingerprint.Views.FindingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <DockPanel Visibility="{Binding HasFindings, Converter={StaticResource BoolToVisibility}}">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBox DockPanel.Dock="Right" Width="240"
+                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Filter by source or title"/>
+                <StackPanel>
+                    <TextBlock Text="Findings" Style="{StaticResource SectionHeaderStyle}"/>
+                    <TextBlock Text="{Binding CountCaption}" Style="{StaticResource MutedTextStyle}"/>
+                </StackPanel>
+            </DockPanel>
+
+            <Border DockPanel.Dock="Right" Width="320" Margin="10,0,0,0"
+                    Background="{StaticResource PanelBackgroundBrush}"
+                    BorderBrush="{StaticResource BorderBrushSubtle}" BorderThickness="1" CornerRadius="3"
+                    Padding="12">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Selected listing" Style="{StaticResource SectionLabelStyle}"/>
+                        <TextBlock Text="{Binding Selected.Title}" FontWeight="SemiBold" TextWrapping="Wrap"
+                                   Margin="0,0,0,8"/>
+                        <TextBlock Text="{Binding Selected.Summary}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Matched attributes" Style="{StaticResource SectionLabelStyle}"/>
+                        <TextBlock Text="{Binding Selected.Matched}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Evidence" Style="{StaticResource SectionLabelStyle}"/>
+                        <TextBlock Text="{Binding Selected.Evidence}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                        <TextBlock Text="Listing" Style="{StaticResource SectionLabelStyle}"/>
+                        <TextBlock Text="{Binding Selected.ListingUrl}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                   FontFamily="{StaticResource AppFontMono}" FontSize="11"/>
+                        <TextBlock Text="Opt-out" Style="{StaticResource SectionLabelStyle}"/>
+                        <TextBlock Text="{Binding Selected.OptOutUrl}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                   FontFamily="{StaticResource AppFontMono}" FontSize="11"/>
+
+                        <TextBlock Text="{Binding Selected.BlockReason}" TextWrapping="Wrap" Margin="0,0,0,10"
+                                   Style="{StaticResource MutedTextStyle}"
+                                   Visibility="{Binding Selected.HasBlockReason, Converter={StaticResource BoolToVisibility}}"/>
+
+                        <Button Content="Open listing" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,0,6"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding Shell.OpenListingCommand}"/>
+                        <Button Content="Open opt-out" Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,0,6"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding Shell.OpenOptOutCommand}"/>
+                        <Button Content="Copy opt-out template" Style="{StaticResource ToolbarButtonStyle}"
+                                HorizontalAlignment="Stretch" Margin="0"
+                                Command="{Binding Shell.CopyOptOutTemplateCommand}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <DataGrid ItemsSource="{Binding Visible}"
+                      SelectedItem="{Binding Selected, Mode=TwoWay}"
+                      HeadersVisibility="Column">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="140"/>
+                    <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="110"/>
+                    <DataGridTemplateColumn Header="Confidence" Width="100">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding ConfidenceLabel}" FontWeight="SemiBold"
+                                           Foreground="{Binding Confidence, Converter={StaticResource ConfidenceBrush}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Title" Binding="{Binding Title}" Width="*"/>
+                    <DataGridTextColumn Header="Matched attributes" Binding="{Binding Matched}" Width="200"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <Border Style="{StaticResource EmptyStateStyle}"
+                Visibility="{Binding HasFindings, Converter={StaticResource InverseBoolToVisibility}}">
+            <StackPanel>
+                <TextBlock Text="{Binding EmptyTitle}" FontSize="18" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" TextAlignment="Center"/>
+                <TextBlock Text="{Binding EmptyBody}" Style="{StaticResource MutedTextStyle}"
+                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,10,0,18"/>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Button Content="Enter your details" Style="{StaticResource PrimaryButtonStyle}"
+                            Command="{Binding Shell.NavigateCommand}" CommandParameter="Subject"/>
+                    <Button Content="Start fingerprint" Style="{StaticResource ToolbarButtonStyle}"
+                            Command="{Binding Shell.StartScanCommand}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

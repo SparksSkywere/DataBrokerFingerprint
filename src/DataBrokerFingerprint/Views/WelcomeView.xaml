@@ -1,0 +1,35 @@
+<UserControl x:Class="DataBrokerFingerprint.Views.WelcomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding ProductName}" Style="{StaticResource SectionHeaderStyle}" FontSize="22"/>
+            <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,0,0,16"
+                       Style="{StaticResource MutedTextStyle}"/>
+
+            <Border Style="{StaticResource TealBannerStyle}">
+                <StackPanel>
+                    <TextBlock Text="Privacy pledge" Style="{StaticResource SectionLabelStyle}"
+                               Foreground="{StaticResource AccentBrush}"/>
+                    <TextBlock Text="{Binding PrivacyPledge}" TextWrapping="Wrap" LineHeight="20"/>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="What this session does" Style="{StaticResource SectionHeaderStyle}" FontSize="15" Margin="0,8,0,8"/>
+            <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,12"
+                       Text="We look for public people-search listings, data-broker profiles, usernames, web-index mentions, and optional Have I Been Pwned email lookups. The goal is a session-only map of where your identifiers already appear so you can request removal."/>
+
+            <Border Style="{StaticResource BannerStyle}">
+                <TextBlock TextWrapping="Wrap" LineHeight="20"
+                           Text="Third-party people-search and social sites WILL receive the identifiers you type. That is how a listing check works. This app does not keep a copy, does not create an account, and does not send telemetry."/>
+            </Border>
+
+            <TextBlock TextWrapping="Wrap" LineHeight="20" Margin="0,0,0,20" Style="{StaticResource MutedTextStyle}"
+                       Text="There is no AppData folder, no config file, and no search log. Close the window or use Wipe to drop everything in RAM. Export is the only disk write, and only to a file you pick."/>
+
+            <Button Content="Get started" Style="{StaticResource PrimaryButtonStyle}"
+                    HorizontalAlignment="Left" MinWidth="140" Padding="18,8"
+                    Command="{Binding GetStartedCommand}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
