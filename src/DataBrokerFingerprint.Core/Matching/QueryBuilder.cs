@@ -34,12 +34,14 @@ public sealed class QueryContext
         var first = subject.FirstName.Trim();
         var last = subject.LastName.Trim();
         var city = subject.City.Trim();
-        var stateAbbr = UsStates.Abbreviation(subject.State);
-        var stateFull = UsStates.FullName(subject.State);
+        var countryCode = Geography.NormalizeCountry(subject.Country);
+        var countryName = Geography.CountryName(subject.Country);
+        var stateAbbr = Geography.NormalizeRegion(subject.Country, subject.State);
+        var stateFull = Geography.RegionName(subject.Country, subject.State);
         var chosenEmail = email ?? subject.NormalizedEmails().FirstOrDefault() ?? "";
         var chosenPhone = phone ?? subject.Phones.FirstOrDefault() ?? "";
         var chosenUser = username ?? subject.NormalizedUsernames().FirstOrDefault() ?? "";
-        var digits = PhoneNormalizer.Digits(chosenPhone);
+        var digits = PhoneNormalizer.Digits(chosenPhone, subject.Country);
 
         var ctx = new QueryContext();
         ctx.Tokens["first"] = first.ToLowerInvariant();
@@ -65,9 +67,13 @@ public sealed class QueryContext
         ctx.Tokens["email-domain"] = chosenEmail.Contains('@') ? chosenEmail.Split('@')[1] : "";
         ctx.Tokens["phone"] = chosenPhone;
         ctx.Tokens["phone-digits"] = digits;
-        ctx.Tokens["phone-dashed"] = PhoneNormalizer.Dashed(chosenPhone);
+        ctx.Tokens["phone-dashed"] = PhoneNormalizer.Dashed(chosenPhone, subject.Country);
         ctx.Tokens["username"] = chosenUser;
-        ctx.Tokens["q"] = string.Join(' ', new[] { first, last, city, stateAbbr }.Where(static s => s.Length > 0));
+        ctx.Tokens["country"] = countryCode.ToLowerInvariant();
+        ctx.Tokens["COUNTRY"] = countryCode;
+        ctx.Tokens["country-name"] = countryName;
+        ctx.Tokens["Country"] = countryName;
+        ctx.Tokens["q"] = string.Join(' ', new[] { first, last, city, stateAbbr, countryName }.Where(static s => s.Length > 0));
         return ctx;
     }
 

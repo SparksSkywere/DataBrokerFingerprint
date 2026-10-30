@@ -74,7 +74,8 @@ public sealed class BrokerCatalog
         RequiresJavaScript = b.RequiresJavaScript,
         Notes = b.Notes ?? "",
         Priority = b.Priority == 0 ? 50 : b.Priority,
-        Family = b.Family ?? ""
+        Family = b.Family ?? "",
+        Countries = MapCountries(b)
     };
 
     private static UsernameSiteDefinition MapUsername(UsernameJson s) => new()
@@ -91,6 +92,72 @@ public sealed class BrokerCatalog
         HeadOnly = s.HeadOnly,
         Priority = s.Priority == 0 ? 50 : s.Priority
     };
+
+    public IEnumerable<BrokerDefinition> ForCountry(string? country, FindingCategory? category = null)
+    {
+        var q = Brokers.AsEnumerable();
+        if (category is { } cat)
+            q = q.Where(b => b.Category == cat);
+        return q.Where(b => b.AppliesTo(country));
+    }
+
+    public string? OptOutUrlForHost(string? host)
+    {
+        var key = NormalizeHost(host);
+        if (key.Length == 0)
+            return null;
+
+        foreach (var broker in Brokers)
+        {
+            if (HostOf(broker.Homepage) == key || HostOf(broker.OptOutUrl) == key || HostOf(broker.SearchUrlTemplate) == key)
+                return string.IsNullOrWhiteSpace(broker.OptOutUrl) ? null : broker.OptOutUrl;
+        }
+
+        foreach (var site in UsernameSites)
+        {
+            if (HostOf(site.Homepage) == key || HostOf(site.ProfileUrlTemplate) == key || HostOf(site.OptOutUrl) == key)
+                return string.IsNullOrWhiteSpace(site.OptOutUrl) ? null : site.OptOutUrl;
+        }
+
+        return null;
+    }
+
+    private static string[] MapCountries(BrokerJson b)
+    {
+        if (b.Countries is { Count: > 0 })
+            return [.. b.Countries.Select(static c => c.Trim().ToUpperInvariant()).Where(static c => c.Length > 0)];
+
+        var category = (b.Category ?? "").Trim();
+        if (category.Equals("peopleSearch", StringComparison.OrdinalIgnoreCase)
+            || category.Equals("publicRecord", StringComparison.OrdinalIgnoreCase))
+            return ["US"];
+
+        return [];
+    }
+
+    private static string? HostOf(string? url)
+    {
+        if (string.IsNullOrWhiteSpace(url))
+            return null;
+
+        var candidate = url.Contains('{', StringComparison.Ordinal)
+            ? System.Text.RegularExpressions.Regex.Replace(url, "\\{[^}]+\\}", "x")
+            : url.Trim();
+
+        return Uri.TryCreate(candidate, UriKind.Absolute, out var uri)
+            ? NormalizeHost(uri.Host)
+            : null;
+    }
+
+    public static string NormalizeHost(string? host)
+    {
+        if (string.IsNullOrWhiteSpace(host))
+            return "";
+        var h = host.Trim().TrimEnd('.').ToLowerInvariant();
+        if (h.StartsWith("www.", StringComparison.Ordinal) && h.Length > 4)
+            h = h[4..];
+        return h;
+    }
 
     private static FindingCategory ParseCategory(string? value) =>
         Enum.TryParse<FindingCategory>(value, true, out var cat) ? cat : FindingCategory.Other;
@@ -140,6 +207,7 @@ public sealed class BrokerCatalog
         public string? Notes { get; set; }
         public int Priority { get; set; }
         public string? Family { get; set; }
+        public List<string>? Countries { get; set; }
     }
 
     private sealed class UsernameJson

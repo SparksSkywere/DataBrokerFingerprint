@@ -15,7 +15,7 @@ public sealed class PublicRecordModule : IScanModule
     {
         var subject = context.Session.Subject;
         var brokers = context.Catalog
-            .ForCategory(FindingCategory.PublicRecord)
+            .ForCountry(subject.Country, FindingCategory.PublicRecord)
             .Where(b => AttributeMatcher.HasRequired(subject, b))
             .Where(static b => !string.IsNullOrWhiteSpace(b.SearchUrlTemplate))
             .ToArray();

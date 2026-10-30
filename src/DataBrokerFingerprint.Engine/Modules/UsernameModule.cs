@@ -74,6 +74,7 @@ public sealed class UsernameModule : IScanModule
                 OptOutUri = FindingFactory.TryLink(site.OptOutUrl),
                 HomepageUri = FindingFactory.TryHttp(site.Homepage),
                 MatchedAttributes = ["username"],
+                Removal = BrokerPlaybook.FromSite(site),
                 WasFetched = false,
                 BlockReason = response.BlockReason ?? (response.TimedOut ? "Timed out" : "Blocked")
             });
@@ -97,6 +98,7 @@ public sealed class UsernameModule : IScanModule
             OptOutUri = FindingFactory.TryLink(site.OptOutUrl),
             HomepageUri = FindingFactory.TryHttp(site.Homepage),
             MatchedAttributes = ["username"],
+            Removal = BrokerPlaybook.FromSite(site),
             WasFetched = true
         });
     }

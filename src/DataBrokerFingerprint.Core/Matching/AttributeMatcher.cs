@@ -48,10 +48,15 @@ public static class AttributeMatcher
             folded.Contains(NameNormalizer.Fold(subject.City)))
             hits.Add("city");
 
-        var stateAbbr = UsStates.Abbreviation(subject.State);
-        if (stateAbbr.Length == 2 &&
+        var stateAbbr = Geography.NormalizeRegion(subject.Country, subject.State);
+        if (stateAbbr.Length is >= 2 and <= 3 &&
             text.Contains(stateAbbr, StringComparison.OrdinalIgnoreCase))
             hits.Add("state");
+
+        var countryName = Geography.CountryName(subject.Country);
+        if (countryName.Length > 3 &&
+            folded.Contains(NameNormalizer.Fold(countryName)))
+            hits.Add("country");
 
         foreach (var email in subject.NormalizedEmails())
         {
@@ -62,7 +67,7 @@ public static class AttributeMatcher
         var textDigits = new string(text.Where(char.IsDigit).ToArray());
         foreach (var phone in subject.DigitsPhones())
         {
-            if (phone.Length >= 10 && textDigits.Contains(phone, StringComparison.Ordinal))
+            if (phone.Length >= 8 && textDigits.Contains(phone, StringComparison.Ordinal))
                 hits.Add("phone");
         }
 

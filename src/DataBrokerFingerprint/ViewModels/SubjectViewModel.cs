@@ -13,16 +13,17 @@ public sealed partial class SubjectViewModel : ObservableObject
     {
         Shell = shell;
         _session = session;
-        States = UsStates.AbbreviationToName
-            .OrderBy(static kv => kv.Key)
-            .Select(static kv => new StateOption(kv.Key, $"{kv.Key} — {kv.Value}"))
+        Countries = Geography.Countries
+            .Select(static c => new CountryOption(c.Code, $"{c.Name} ({c.Code})"))
             .ToArray();
         Attach(session);
     }
 
     public MainViewModel Shell { get; }
 
-    public IReadOnlyList<StateOption> States { get; }
+    public IReadOnlyList<CountryOption> Countries { get; }
+
+    [ObservableProperty] private IReadOnlyList<StateOption> _regions = [];
 
     [ObservableProperty] private string _firstName = "";
     [ObservableProperty] private string _middleName = "";
@@ -33,7 +34,7 @@ public sealed partial class SubjectViewModel : ObservableObject
     [ObservableProperty] private string _city = "";
     [ObservableProperty] private string _state = "";
     [ObservableProperty] private string _postalCode = "";
-    [ObservableProperty] private string _country = "US";
+    [ObservableProperty] private string _country = Geography.DefaultCountryCode();
     [ObservableProperty] private string _birthYearText = "";
     [ObservableProperty] private string _emailsText = "";
     [ObservableProperty] private string _phonesText = "";
@@ -69,7 +70,8 @@ public sealed partial class SubjectViewModel : ObservableObject
             City = s.City;
             State = s.State;
             PostalCode = s.PostalCode;
-            Country = string.IsNullOrWhiteSpace(s.Country) ? "US" : s.Country;
+            Country = string.IsNullOrWhiteSpace(s.Country) ? Geography.DefaultCountryCode() : Geography.NormalizeCountry(s.Country);
+            RefreshRegions();
             BirthYearText = s.BirthYear?.ToString() ?? "";
             EmailsText = string.Join(Environment.NewLine, s.Emails);
             PhonesText = string.Join(Environment.NewLine, s.Phones);
@@ -105,9 +107,9 @@ public sealed partial class SubjectViewModel : ObservableObject
         s.Suffix = Suffix.Trim();
         s.MaidenName = MaidenName.Trim();
         s.City = City.Trim();
-        s.State = string.IsNullOrWhiteSpace(State) ? "" : UsStates.Abbreviation(State);
+        s.Country = string.IsNullOrWhiteSpace(Country) ? Geography.DefaultCountryCode() : Geography.NormalizeCountry(Country);
+        s.State = string.IsNullOrWhiteSpace(State) ? "" : Geography.NormalizeRegion(s.Country, State);
         s.PostalCode = PostalCode.Trim();
-        s.Country = string.IsNullOrWhiteSpace(Country) ? "US" : Country.Trim();
         s.BirthYear = ParseBirthYear(BirthYearText);
 
         ReplaceList(s.Aliases, SplitFlexible(AliasesText));
@@ -142,7 +144,12 @@ public sealed partial class SubjectViewModel : ObservableObject
     partial void OnCityChanged(string value) => Push();
     partial void OnStateChanged(string value) => Push();
     partial void OnPostalCodeChanged(string value) => Push();
-    partial void OnCountryChanged(string value) => Push();
+    partial void OnCountryChanged(string value)
+    {
+        if (!_suppress)
+            RefreshRegions();
+        Push();
+    }
     partial void OnBirthYearTextChanged(string value) => Push();
     partial void OnEmailsTextChanged(string value) => Push();
     partial void OnPhonesTextChanged(string value) => Push();
@@ -165,6 +172,13 @@ public sealed partial class SubjectViewModel : ObservableObject
             return;
         Commit();
         Shell.OnIdentityChanged();
+    }
+
+    private void RefreshRegions()
+    {
+        Regions = Geography.Regions(Country)
+            .Select(static r => new StateOption(r.Code, string.IsNullOrEmpty(r.Code) ? r.Name : $"{r.Code} — {r.Name}"))
+            .ToArray();
     }
 
     private static int? ParseBirthYear(string text)
@@ -191,3 +205,5 @@ public sealed partial class SubjectViewModel : ObservableObject
 }
 
 public sealed record StateOption(string Abbreviation, string Display);
+
+public sealed record CountryOption(string Code, string Display);

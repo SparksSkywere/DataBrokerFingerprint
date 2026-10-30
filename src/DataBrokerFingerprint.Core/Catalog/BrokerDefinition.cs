@@ -1,3 +1,4 @@
+using DataBrokerFingerprint.Core.Matching;
 using DataBrokerFingerprint.Core.Models;
 
 namespace DataBrokerFingerprint.Core.Catalog;
@@ -25,6 +26,20 @@ public sealed class BrokerDefinition
     public string Notes { get; init; } = "";
     public int Priority { get; init; } = 50;
     public string Family { get; init; } = "";
+    /// <summary>ISO country codes this source covers. Empty means worldwide.</summary>
+    public IReadOnlyList<string> Countries { get; init; } = [];
+
+    public bool AppliesTo(string? countryCode)
+    {
+        if (Countries.Count == 0)
+            return true;
+        if (Countries.Any(static c => c == "*"))
+            return true;
+        var code = Geography.NormalizeCountry(countryCode);
+        if (code.Length == 0)
+            return true;
+        return Countries.Any(c => string.Equals(c, code, StringComparison.OrdinalIgnoreCase));
+    }
 }
 
 public sealed class UsernameSiteDefinition

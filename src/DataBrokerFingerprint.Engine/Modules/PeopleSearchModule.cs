@@ -15,7 +15,7 @@ public sealed class PeopleSearchModule : IScanModule
     {
         var subject = context.Session.Subject;
         var brokers = context.Catalog
-            .ForCategory(FindingCategory.PeopleSearch)
+            .ForCountry(subject.Country, FindingCategory.PeopleSearch)
             .Where(static b => !string.IsNullOrWhiteSpace(b.SearchUrlTemplate))
             .Where(b => AttributeMatcher.HasRequired(subject, b))
             .ToArray();

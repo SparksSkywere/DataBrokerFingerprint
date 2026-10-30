@@ -18,7 +18,7 @@ public sealed class SocialSurfaceModule : IScanModule
 
         if (subject.HasName)
         {
-            foreach (var broker in context.Catalog.ForCategory(FindingCategory.Social))
+            foreach (var broker in context.Catalog.ForCountry(subject.Country, FindingCategory.Social))
             {
                 if (string.IsNullOrWhiteSpace(broker.SearchUrlTemplate))
                     continue;
@@ -107,6 +107,7 @@ public sealed class SocialSurfaceModule : IScanModule
             OptOutUri = FindingFactory.TryLink(site.OptOutUrl),
             HomepageUri = FindingFactory.TryHttp(site.Homepage),
             MatchedAttributes = ["username"],
+            Removal = BrokerPlaybook.FromSite(site),
             WasFetched = true
         });
     }
@@ -125,6 +126,7 @@ public sealed class SocialSurfaceModule : IScanModule
             OptOutUri = FindingFactory.TryLink(site.OptOutUrl),
             HomepageUri = FindingFactory.TryHttp(site.Homepage),
             MatchedAttributes = ["username"],
+            Removal = BrokerPlaybook.FromSite(site),
             WasFetched = false,
             BlockReason = blockReason
         };

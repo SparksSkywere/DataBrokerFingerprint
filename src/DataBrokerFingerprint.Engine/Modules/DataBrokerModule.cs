@@ -13,7 +13,7 @@ public sealed class DataBrokerModule : IScanModule
 
     public Task RunAsync(ScanContext context, CancellationToken cancellationToken)
     {
-        var brokers = context.Catalog.ForCategory(FindingCategory.DataBroker).ToArray();
+        var brokers = context.Catalog.ForCountry(context.Session.Subject.Country, FindingCategory.DataBroker).ToArray();
         return ParallelSources.RunAsync(
             brokers,
             context,

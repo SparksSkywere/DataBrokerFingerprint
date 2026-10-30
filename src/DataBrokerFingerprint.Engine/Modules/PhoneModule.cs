@@ -13,12 +13,14 @@ public sealed class PhoneModule : IScanModule
 
     public Task RunAsync(ScanContext context, CancellationToken cancellationToken)
     {
+        var country = context.Session.Subject.Country;
         var phones = context.Session.Subject.Phones
-            .Where(static p => PhoneNormalizer.Digits(p).Length >= 10)
+            .Where(p => PhoneNormalizer.Digits(p, country).Length >= 8)
             .Distinct(StringComparer.Ordinal)
             .ToArray();
         var brokers = context.Catalog.Brokers
             .Where(static b => !string.IsNullOrWhiteSpace(b.PhoneSearchUrlTemplate))
+            .Where(b => b.AppliesTo(country))
             .ToArray();
 
         var jobs = new List<PhoneJob>();

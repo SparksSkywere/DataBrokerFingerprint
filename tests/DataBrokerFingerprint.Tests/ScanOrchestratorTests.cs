@@ -26,6 +26,7 @@ public sealed class ScanOrchestratorTests
         session.Subject.LastName = "Doe";
         session.Subject.City = "Austin";
         session.Subject.State = "TX";
+        session.Subject.Country = "US";
         session.Subject.Emails.Add("jane.doe@example.test");
         session.Subject.Usernames.Add("this-user-should-not-exist-xyz");
         session.Consent.IsSelfOrAuthorized = true;

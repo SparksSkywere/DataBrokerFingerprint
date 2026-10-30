@@ -70,18 +70,24 @@
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="City" Style="{StaticResource FieldLabelStyle}"/>
-                        <TextBlock Grid.Row="0" Grid.Column="2" Text="State" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="State / region" Style="{StaticResource FieldLabelStyle}"/>
                         <TextBlock Grid.Row="0" Grid.Column="4" Text="Postal" Style="{StaticResource FieldLabelStyle}"/>
                         <TextBlock Grid.Row="0" Grid.Column="6" Text="Country" Style="{StaticResource FieldLabelStyle}"/>
                         <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding City, UpdateSourceTrigger=PropertyChanged}"/>
                         <ComboBox Grid.Row="1" Grid.Column="2"
-                                  ItemsSource="{Binding States}"
+                                  ItemsSource="{Binding Regions}"
                                   DisplayMemberPath="Display"
                                   SelectedValuePath="Abbreviation"
                                   SelectedValue="{Binding State, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                  IsEditable="True"/>
+                                  IsEditable="True"
+                                  IsTextSearchEnabled="True"/>
                         <TextBox Grid.Row="1" Grid.Column="4" Text="{Binding PostalCode, UpdateSourceTrigger=PropertyChanged}"/>
-                        <TextBox Grid.Row="1" Grid.Column="6" Text="{Binding Country, UpdateSourceTrigger=PropertyChanged}"/>
+                        <ComboBox Grid.Row="1" Grid.Column="6"
+                                  ItemsSource="{Binding Countries}"
+                                  DisplayMemberPath="Display"
+                                  SelectedValuePath="Code"
+                                  SelectedValue="{Binding Country, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  IsTextSearchEnabled="True"/>
                     </Grid>
                 </GroupBox>
 

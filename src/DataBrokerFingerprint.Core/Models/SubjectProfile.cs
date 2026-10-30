@@ -16,7 +16,7 @@ public sealed class SubjectProfile
     public string City { get; set; } = "";
     public string State { get; set; } = "";
     public string PostalCode { get; set; } = "";
-    public string Country { get; set; } = "US";
+    public string Country { get; set; } = Geography.DefaultCountryCode();
     public int? BirthYear { get; set; }
 
     public List<string> Aliases { get; } = [];
@@ -60,7 +60,7 @@ public sealed class SubjectProfile
         Emails.Select(static e => e.Trim().ToLowerInvariant()).Where(static e => e.Contains('@')).Distinct();
 
     public IEnumerable<string> DigitsPhones() =>
-        Phones.Select(PhoneNormalizer.Digits).Where(static p => p.Length >= 10).Distinct();
+        Phones.Select(p => PhoneNormalizer.Digits(p, Country)).Where(static p => p.Length >= 8).Distinct();
 
     public IEnumerable<string> NormalizedUsernames() =>
         Usernames.Select(static u => u.Trim().TrimStart('@')).Where(static u => u.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase);
@@ -97,7 +97,7 @@ public sealed class SubjectProfile
         City = "";
         State = "";
         PostalCode = "";
-        Country = "";
+        Country = Geography.DefaultCountryCode();
         BirthYear = null;
         Aliases.Clear();
         Emails.Clear();

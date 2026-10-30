@@ -9,10 +9,10 @@ Local, session-only Windows app that maps where your personal information is pub
 
 ## Install (release packages)
 
-Build installers:
+Build the EXE and MSI:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
+powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 The installer creates **Start Menu** and **Desktop** shortcuts under Skywere Industries (both on by default; you can uncheck them).

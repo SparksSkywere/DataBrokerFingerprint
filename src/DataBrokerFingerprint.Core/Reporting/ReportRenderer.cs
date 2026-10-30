@@ -22,8 +22,8 @@ public static class ReportRenderer
         sb.AppendLine();
         sb.AppendLine("## Subject (session)");
         sb.AppendLine($"- Name: {WebUtility.HtmlEncode(session.Subject.FullName)}");
-        if (session.Subject.HasLocation)
-            sb.AppendLine($"- Location: {session.Subject.City}, {session.Subject.State} {session.Subject.PostalCode}".Trim());
+        if (session.Subject.HasLocation || !string.IsNullOrWhiteSpace(session.Subject.Country))
+            sb.AppendLine($"- Location: {string.Join(", ", new[] { session.Subject.City, session.Subject.State, session.Subject.PostalCode, session.Subject.Country }.Where(static s => !string.IsNullOrWhiteSpace(s)))}");
         foreach (var email in session.Subject.NormalizedEmails())
             sb.AppendLine($"- Email: {email}");
         foreach (var phone in session.Subject.Phones.Where(static p => p.Length > 0))

@@ -17,6 +17,7 @@ public sealed class EmailPresenceModule : IScanModule
         var brokers = context.Catalog.Brokers
             .Where(static b => !string.IsNullOrWhiteSpace(b.EmailSearchUrlTemplate))
             .Where(static b => b.Id is not "hibp")
+            .Where(b => b.AppliesTo(context.Session.Subject.Country))
             .ToArray();
 
         var jobs = new List<EmailJob>();

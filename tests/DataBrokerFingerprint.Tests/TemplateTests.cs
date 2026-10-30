@@ -32,6 +32,7 @@ public sealed class TemplateTests
             LastName = "Doe",
             City = "El Paso",
             State = "TX",
+            Country = "US",
             Phones = { "+1 (915) 555-0142" }
         };
 

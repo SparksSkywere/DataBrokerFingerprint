@@ -44,7 +44,6 @@
 
   <ItemGroup>
     <Resource Include="Assets\app.ico" Condition="Exists('Assets\app.ico')" />
-    <Resource Include="Assets\app.png" Condition="Exists('Assets\app.png')" />
   </ItemGroup>
 
 </Project>

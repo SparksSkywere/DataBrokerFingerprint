@@ -15,7 +15,7 @@ public sealed class WebSearchModule : IScanModule
 
     public async Task RunAsync(ScanContext context, CancellationToken cancellationToken)
     {
-        var queries = BuildQueries(context.Session.Subject);
+        var queries = BuildQueries(context.Session.Subject, context.Catalog);
         if (queries.Count == 0)
             return;
 
@@ -89,6 +89,7 @@ public sealed class WebSearchModule : IScanModule
                     ? Array.Empty<string>()
                     : new[] { Truncate(hit.Snippet, 180) };
 
+                var optOut = FindingFactory.TryLink(context.Catalog.OptOutUrlForHost(hostKey));
                 context.Add(new Finding
                 {
                     Id = FindingFactory.NewId(),
@@ -97,8 +98,11 @@ public sealed class WebSearchModule : IScanModule
                     Category = FindingCategory.WebMention,
                     Confidence = confidence,
                     Title = $"Web mention on {hostKey}",
-                    Summary = "A public web index listed this host for the search. Open the page and request removal from the webmaster or broker if it is yours.",
+                    Summary = optOut is null
+                        ? "A public web index listed this host. Open the page and request removal from that site if the listing is yours."
+                        : "A public web index listed this host. Use this site's own opt-out page — not another brand's form.",
                     ListingUri = hit.Url,
+                    OptOutUri = optOut,
                     HomepageUri = TryOrigin(hit.Url),
                     MatchedAttributes = matched,
                     Evidence = evidence,
@@ -121,14 +125,19 @@ public sealed class WebSearchModule : IScanModule
         }
     }
 
-    private static List<string> BuildQueries(SubjectProfile subject)
+    private static List<string> BuildQueries(SubjectProfile subject, BrokerCatalog catalog)
     {
         var queries = new List<string>();
         if (subject.HasName)
         {
             var first = NameNormalizer.TitleCase(subject.FirstName.Trim());
             var last = NameNormalizer.TitleCase(subject.LastName.Trim());
-            var loc = string.Join(' ', new[] { subject.City.Trim(), UsStates.Abbreviation(subject.State) }
+            var loc = string.Join(' ', new[]
+                {
+                    subject.City.Trim(),
+                    Geography.NormalizeRegion(subject.Country, subject.State),
+                    Geography.CountryName(subject.Country)
+                }
                 .Where(static s => s.Length > 0));
             queries.Add($"\"{first} {last}\" {loc}".Trim());
         }
@@ -142,22 +151,28 @@ public sealed class WebSearchModule : IScanModule
 
         if (subject.HasPhone)
         {
-            var phone = subject.Phones.FirstOrDefault(static p => PhoneNormalizer.Digits(p).Length >= 10);
+            var phone = subject.Phones.FirstOrDefault(p => PhoneNormalizer.Digits(p, subject.Country).Length >= 8);
             if (!string.IsNullOrEmpty(phone))
-                queries.Add(PhoneNormalizer.Dashed(phone));
+                queries.Add(PhoneNormalizer.Dashed(phone, subject.Country));
         }
 
         if (subject.HasName)
         {
             var quoted =
                 $"\"{NameNormalizer.TitleCase(subject.FirstName.Trim())} {NameNormalizer.TitleCase(subject.LastName.Trim())}\"";
-            queries.Add($"site:spokeo.com {quoted}");
-            queries.Add($"site:truepeoplesearch.com {quoted}");
-            queries.Add($"site:whitepages.com {quoted}");
+            foreach (var broker in catalog.ForCountry(subject.Country, FindingCategory.PeopleSearch).Take(3))
+            {
+                var host = BrokerCatalog.NormalizeHost(TryHost(broker.Homepage));
+                if (host.Length > 0)
+                    queries.Add($"site:{host} {quoted}");
+            }
         }
 
         return queries;
     }
+
+    private static string? TryHost(string? homepage) =>
+        Uri.TryCreate(homepage, UriKind.Absolute, out var uri) ? uri.Host : null;
 
     private static string NormalizeHost(string host)
     {

@@ -414,18 +414,18 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(CanExecuteCopyTemplate))]
-    private void CopyOptOutTemplate() => CopyRemovalEmail(ccpa: true);
+    private void CopyOptOutTemplate() => CopyRemovalEmail(force: null);
 
     [RelayCommand(CanExecute = nameof(CanExecuteCopyTemplate))]
-    private void CopyCcpa() => CopyRemovalEmail(ccpa: true);
+    private void CopyCcpa() => CopyRemovalEmail(force: true);
 
     [RelayCommand(CanExecute = nameof(CanExecuteCopyTemplate))]
-    private void CopyGdpr() => CopyRemovalEmail(ccpa: false);
+    private void CopyGdpr() => CopyRemovalEmail(force: false);
 
     [RelayCommand]
     private void Exit() => Application.Current.MainWindow?.Close();
 
-    private void CopyRemovalEmail(bool ccpa)
+    private void CopyRemovalEmail(bool? force)
     {
         var finding = CurrentFinding ?? CurrentChecklist?.Finding;
         var broker = finding?.SourceName ?? CurrentChecklist?.SourceName;
@@ -433,14 +433,24 @@ public sealed partial class MainViewModel : ObservableObject
             return;
 
         Subject.Commit();
+        var ccpa = force is true;
+        var gdpr = force is false;
         var body = ccpa
             ? RemovalRequestTemplates.CcpaBody(Session.Subject, broker)
-            : RemovalRequestTemplates.GdprBody(Session.Subject, broker);
-        var subject = ccpa ? RemovalRequestTemplates.CcpaSubject(Session.Subject) : $"Erasure request — {Session.Subject.FullName}";
+            : gdpr
+                ? RemovalRequestTemplates.GdprBody(Session.Subject, broker)
+                : RemovalRequestTemplates.Body(Session.Subject, broker);
+        var subject = ccpa
+            ? RemovalRequestTemplates.CcpaSubject(Session.Subject)
+            : gdpr
+                ? $"Erasure request — {Session.Subject.FullName}"
+                : RemovalRequestTemplates.SubjectLine(Session.Subject);
         Clipboard.SetText($"{subject}{Environment.NewLine}{Environment.NewLine}{body}");
         StatusText = ccpa
             ? "CCPA deletion email copied to the clipboard."
-            : "GDPR erasure email copied to the clipboard.";
+            : gdpr
+                ? "GDPR erasure email copied to the clipboard."
+                : "Deletion email copied to the clipboard.";
     }
 
     private void ApplyProgress(ScanProgress progress)
